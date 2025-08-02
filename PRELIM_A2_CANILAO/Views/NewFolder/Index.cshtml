@@ -1,0 +1,71 @@
+﻿@model PRELIM_A2_CANILAO.Models.Library
+
+<h3>Users and Borrowed Books</h3>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Date Borrowed</th>
+            <th>Date Returned</th>
+            <th>Status</th>
+            <th>Total Borrowed</th>
+            <th>Total Not Returned</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model.ListOfUsers.Where(u => u.BorrowedBooks.Any()))
+        {
+            var rowSpan = user.BorrowedBooks.Count;
+            var notReturnedCount = user.BorrowedBooks.Count(b => !b.DateReturned.HasValue);
+
+            for (int i = 0; i < user.BorrowedBooks.Count; i++)
+            {
+                var borrowed = user.BorrowedBooks[i];
+                var author = Model.ListOfAuthors.FirstOrDefault(a => a.Id == borrowed.Book.AuthorId);
+
+                <tr>
+                    @if (i == 0)
+                    {
+                        <td rowspan="@rowSpan" style="vertical-align: middle; font-weight: bold;">
+                            @user.Username
+                        </td>
+                        <td rowspan="@rowSpan" style="vertical-align: middle;">
+                            @user.Email
+                        </td>
+                    }
+
+                    <td>@borrowed.Book.Title</td>
+                    <td>@author?.Name</td>
+                    <td>@borrowed.DateBorrowed.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @(borrowed.DateReturned.HasValue? borrowed.DateReturned.Value.ToString("yyyy-MM-dd") : "")
+                    </td>
+                    <td>
+                        <strong class="@(borrowed.DateReturned.HasValue ? "text-success" : "text-danger")">
+                            @(borrowed.DateReturned.HasValue ? "Returned" : "Not Returned")
+                        </strong>
+                    </td>
+
+                    @if (i == 0)
+                    {
+                        <td rowspan="@rowSpan" style="vertical-align: middle; text-align: center; font-weight: bold;">
+                            @user.BorrowedBooks.Count
+                        </td>
+                        <td rowspan="@rowSpan" style="vertical-align: middle; text-align: center; font-weight: bold;">
+                            @notReturnedCount
+                        </td>
+                    }
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<!-- Back Button -->
+<form asp-controller="Library" asp-action="Index" method="get" style="margin-top:20px;">
+    <button type="submit" class="btn btn-secondary">Back to Main Page</button>
+</form>

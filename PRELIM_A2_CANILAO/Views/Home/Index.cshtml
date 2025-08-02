@@ -1,0 +1,36 @@
+﻿@model PRELIM_A2_CANILAO.Models.Library
+
+<h2>@Model.Location</h2>
+
+<!-- Button to go to Borrowed Books page -->
+<a href="/Library/Borrowed" class="btn btn-primary mb-3">Show Users </a>
+
+<h3>Books</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Book Title</th>
+            <th>Author</th>
+            <th>Genre</th>
+            <th>Is Available</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var book in Model.ListOfBooks)
+        {
+            var author = Model.ListOfAuthors.FirstOrDefault(a => a.Id == book.AuthorId);
+
+            // Check if any user currently borrowed this book and hasn't returned it yet
+            var isCurrentlyBorrowed = Model.ListOfUsers
+            .Any(user => user.BorrowedBooks
+            .Any(b => b.Book.Id == book.Id && !b.DateReturned.HasValue));
+
+            <tr>
+                <td>@book.Title</td>
+                <td>@author?.Name</td>
+                <td>@book.Genre</td>
+                <td>@(isCurrentlyBorrowed ? "No" : "Yes")</td>
+            </tr>
+        }
+    </tbody>
+</table>
